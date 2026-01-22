@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Completed Verifications</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f4f7f6;
+            font-family: 'Inter', sans-serif;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            border-bottom: 2px solid #f1f1f1;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .p-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        .badge-verified {
+            background: #d4edda;
+            color: #155724;
+            font-weight: 600;
+            padding: 8px 15px;
+            border-radius: 50px;
+        }
+
+        .badge-approved {
+            background: #cce5ff;
+            color: #004085;
+            font-weight: 600;
+            padding: 8px 15px;
+            border-radius: 50px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <a href="/staff_home/" class="btn btn-outline-primary mb-4"><i class="fas fa-arrow-left"></i> Dashboard</a>
+
+        <div class="container">
+            <div class="header d-flex justify-content-between align-items-center">
+                <h2 class="fw-bold mb-0"><i class="fas fa-history text-primary"></i> Your Completed Tasks</h2>
+                <span class="badge bg-success rounded-pill">{{ products|length }} Total Verified</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Image</th>
+                            <th>Product Name</th>
+                            <th>Merchant</th>
+                            <th>Current Status</th>
+                            <th>Verification Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if products %}
+                        {% for i in products %}
+                        <tr>
+                            <td>
+                                {% if i.image %}
+                                <img src="{{ i.image.url }}" class="p-img">
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ i.name }}</strong></td>
+                            <td>{{ i.MERCHANTID.name }}</td>
+                            <td>
+                                {% if i.status == 'Approved' %}
+                                <span class="badge-approved"><i class="fas fa-check-double"></i> Approved & Live</span>
+                                {% else %}
+                                <span class="badge-verified"><i class="fas fa-clock"></i> Verified (Pending Admin
+                                    Approval)</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="text-success fw-bold"><i class="fas fa-shield-alt"></i> Quality
+                                    Checked</span></td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="fas fa-tasks fa-3x mb-3 text-muted"></i>
+                                <h4 class="text-muted">You haven't completed any verifications yet.</h4>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

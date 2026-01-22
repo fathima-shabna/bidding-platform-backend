@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Products</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Inter', sans-serif;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            border-bottom: 2px solid #f1f1f1;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .product-img {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .btn-verify {
+            background: #4cc9f0;
+            color: white;
+            border-radius: 10px;
+            padding: 8px 20px;
+            transition: all 0.3s;
+        }
+
+        .btn-verify:hover {
+            background: #4895ef;
+            color: white;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <a href="/staff_home/" class="btn btn-outline-primary mb-4"><i class="fas fa-arrow-left"></i> Dashboard</a>
+
+        <div class="container">
+            <div class="header d-flex justify-content-between align-items-center">
+                <h2 class="fw-bold mb-0">Products Assigned to You</h2>
+                <span class="badge bg-primary rounded-pill">{{ val|length }} Items</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Image</th>
+                            <th>Product Name</th>
+                            <th>Price</th>
+                            <th>Merchant</th>
+                            <th>Details</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if val %}
+                        {% for i in val %}
+                        <tr>
+                            <td>
+                                {% if i.image %}
+                                <img src="{{ i.image.url }}" class="product-img">
+                                {% else %}
+                                <div class="product-img bg-light d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-box text-muted"></i>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ i.name }}</strong></td>
+                            <td>${{ i.price }}</td>
+                            <td>{{ i.MERCHANTID.name }}</td>
+                            <td>{{ i.productdetails|truncatechars:50 }}</td>
+                            <td>
+                                <a href="/staff_verify_product/{{ i.id }}" class="btn btn-verify"
+                                    onclick="return confirm('Mark this product as verified?')">
+                                    <i class="fas fa-check"></i> Verify
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-clipboard-check fa-3x mb-3"></i>
+                                <h4>No products pending verification</h4>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Merchant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .merchant-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .merchant-table th {
+            background: linear-gradient(135deg, #4cc9f0, #4895ef);
+            color: white;
+            padding: 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .merchant-table td {
+            padding: 20px;
+            border-bottom: 1px solid #f1f3f4;
+            vertical-align: middle;
+        }
+
+        .merchant-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .merchant-table tr:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .merchant-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 3px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .merchant-image:hover {
+            transform: scale(1.1);
+            border-color: #4361ee;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-accept {
+            background: linear-gradient(135deg, #38b000, #70e000);
+            color: white;
+        }
+
+        .btn-reject {
+            background: linear-gradient(135deg, #ef233c, #d90429);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d1edff;
+            color: #0b5ed7;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .table-container {
+                padding: 15px;
+            }
+
+            .merchant-table {
+                font-size: 0.9rem;
+            }
+
+            .merchant-table th,
+            .merchant-table td {
+                padding: 12px 8px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/admin_home" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+            <h1><i class="fas fa-store"></i> Manage Merchants</h1>
+            <p>Approve or reject merchant registration requests</p>
+        </div>
+
+        <div class="table-container">
+            {% if val %}
+            <table class="merchant-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Address</th>
+                        <th>Account Details</th>
+                        <th>Status</th>
+                        <th>Image</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in val %}
+                    <tr>
+                        <td><strong>{{ i.name }}</strong></td>
+                        <td>{{ i.email_id }}</td>
+                        <td>{{ i.phoneno }}</td>
+                        <td>{{ i.address }}</td>
+                        <td>{{ i.acdetails }}</td>
+                        <td>
+                            {% if i.LOGINID.usertype == "pending" %}
+                            <span class="status-badge status-pending">
+                                <i class="fas fa-clock"></i> Pending
+                            </span>
+                            {% elif i.LOGINID.usertype == "merchant" %}
+                            <span class="status-badge status-approved">
+                                <i class="fas fa-check-circle"></i> Approved
+                            </span>
+                            {% else %}
+                            <span class="status-badge status-rejected">
+                                <i class="fas fa-times-circle"></i> Rejected
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if i.image %}
+                            <img src="{{ i.image.url }}" alt="Merchant Image" class="merchant-image">
+                            {% else %}
+                            <div
+                                style="width: 80px; height: 80px; background: #f8f9fa; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                {% if i.LOGINID.usertype == "pending" %}
+                                <a href="/Acceptmerchent/{{ i.id }}" class="btn btn-accept">
+                                    <i class="fas fa-check"></i> Accept
+                                </a>
+                                <a href="/RejectMerchand/{{ i.id }}" class="btn btn-reject">
+                                    <i class="fas fa-times"></i> Reject
+                                </a>
+                                {% elif i.LOGINID.usertype == "merchant" %}
+                                <a href="/RejectMerchand/{{ i.id }}" class="btn btn-reject">
+                                    <i class="fas fa-times"></i> Reject
+                                </a>
+                                {% else %}
+                                <a href="/Acceptmerchent/{{ i.id }}" class="btn btn-accept">
+                                    <i class="fas fa-check"></i> Accept
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-store-slash"></i>
+                <h3>No Merchants Found</h3>
+                <p>There are no merchant registrations to display.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Add confirmation for actions
+        document.addEventListener('DOMContentLoaded', function () {
+            const acceptButtons = document.querySelectorAll('.btn-accept');
+            const rejectButtons = document.querySelectorAll('.btn-reject');
+
+            acceptButtons.forEach(button => {
+                button.addEventListener('click', function (e) {
+                    if (!confirm('Are you sure you want to accept this merchant?')) {
+                        e.preventDefault();
+                    }
+                });
+            });
+
+            rejectButtons.forEach(button => {
+                button.addEventListener('click', function (e) {
+                    if (!confirm('Are you sure you want to reject this merchant?')) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

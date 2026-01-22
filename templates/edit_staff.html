@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Staff</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4361ee;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            border: none;
+            color: white;
+            padding: 12px;
+            width: 100%;
+            border-radius: 10px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .current-img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 2px solid #eee;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="form-container">
+        <div class="header">
+            <h2><i class="fas fa-user-edit"></i> Edit Staff Member</h2>
+            <p class="text-muted">Update staff information</p>
+        </div>
+
+        <form action="/edit_staff/{{ staff.id }}/" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" value="{{ staff.name }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Email Address (Username)</label>
+                <input type="email" name="email" class="form-control" value="{{ staff.email_id }}" required>
+                <small class="text-muted">Updating email will also update the login username.</small>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Phone Number</label>
+                <input type="text" name="phone" class="form-control" value="{{ staff.phoneno }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Address</label>
+                <textarea name="address" class="form-control" rows="2" required>{{ staff.address }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Profile Image</label>
+                <div class="mb-2">
+                    {% if staff.image %}
+                    <img src="{{ staff.image.url }}" class="current-img">
+                    <p class="small text-muted">Current Image</p>
+                    {% endif %}
+                </div>
+                <input type="file" name="image" class="form-control">
+            </div>
+
+            <button type="submit" class="btn-submit">Update Staff Details</button>
+            <a href="/manage_staff/" class="btn btn-link w-100 mt-2 text-decoration-none text-muted">Cancel</a>
+        </form>
+    </div>
+</body>
+
+</html>

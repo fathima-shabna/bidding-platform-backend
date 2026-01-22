@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bidding History</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .bidding-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .bidding-table th {
+            background: linear-gradient(135deg, #4cc9f0, #4895ef);
+            color: white;
+            padding: 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .bidding-table td {
+            padding: 20px;
+            border-bottom: 1px solid #f1f3f4;
+            vertical-align: middle;
+        }
+
+        .bidding-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .bidding-table tr:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+        }
+
+        .user-details {
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .product-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+        }
+
+        .product-details {
+            text-align: left;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .merchant-name {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        .bid-price {
+            background: linear-gradient(135deg, #38b000, #70e000);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: #d1edff;
+            color: #0b5ed7;
+        }
+
+        .status-won {
+            background: linear-gradient(135deg, #38b000, #70e000);
+            color: white;
+        }
+
+        .status-lost {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-expired {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .date-time {
+            text-align: center;
+        }
+
+        .date {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .time {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #f72585, #b5179e);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .winner-badge {
+            background: linear-gradient(135deg, #ff9e00, #ff6b00);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .table-container {
+                padding: 15px;
+            }
+            
+            .bidding-table {
+                font-size: 0.9rem;
+            }
+            
+            .bidding-table th,
+            .bidding-table td {
+                padding: 12px 8px;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .user-info,
+            .product-info {
+                flex-direction: column;
+                text-align: center;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/admin_home" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+            <h1><i class="fas fa-gavel"></i> Bidding History</h1>
+            <p>View all bidding activities across the platform</p>
+        </div>
+
+        <div class="table-container">
+            {% if val %}
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">{{ val|length }}</div>
+                    <div class="stat-label">Total Bids</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">
+                        {% with active_bids=val|length %}
+                            {{ active_bids }}
+                        {% endwith %}
+                    </div>
+                    <div class="stat-label">Active Bids</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">
+                        {% with winning_bids=val|length %}
+                            {{ winning_bids }}
+                        {% endwith %}
+                    </div>
+                    <div class="stat-label">Winning Bids</div>
+                </div>
+            </div>
+
+            <table class="bidding-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Product</th>
+                        <th>Bid Amount</th>
+                        <th>Status</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in val %}
+                    <tr>
+                        <td>
+                            <div class="user-info">
+                                {% if i.USERID.image %}
+                                    <img src="{{ i.USERID.image.url }}" alt="User" class="user-avatar">
+                                {% else %}
+                                    <div style="width: 50px; height: 50px; background: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="user-details">
+                                    <div class="user-name">{{ i.USERID.name }}</div>
+                                    <small style="color: #6c757d;">{{ i.USERID.email_id }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="product-info">
+                                {% if i.PRODUCTID.image %}
+                                    <img src="{{ i.PRODUCTID.image.url }}" alt="Product" class="product-image">
+                                {% else %}
+                                    <div style="width: 60px; height: 60px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="product-details">
+                                    <div class="product-name">{{ i.PRODUCTID.name }}</div>
+                                    <div class="merchant-name">
+                                        <i class="fas fa-store"></i> {{ i.PRODUCTID.MERCHANTID.name }}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="bid-price">
+                                <i class="fas fa-dollar-sign"></i> {{ i.price }}
+                            </span>
+                            {% if i.is_winner %}
+                                <span class="winner-badge">WINNER</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if i.is_winner %}
+                                <span class="status-badge status-won">
+                                    <i class="fas fa-trophy"></i> Won
+                                </span>
+                            {% elif i.status == 'Active' %}
+                                <span class="status-badge status-active">
+                                    <i class="fas fa-play-circle"></i> {{ i.status }}
+                                </span>
+                            {% elif i.status == 'Lost' %}
+                                <span class="status-badge status-lost">
+                                    <i class="fas fa-times-circle"></i> {{ i.status }}
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-expired">
+                                    <i class="fas fa-clock"></i> {{ i.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="date-time">
+                                <div class="date">{{ i.dateandtime|date:"M d, Y" }}</div>
+                                <div class="time">{{ i.dateandtime|date:"h:i A" }}</div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-gavel"></i>
+                <h3>No Bidding History</h3>
+                <p>There are no bidding activities to display.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Add any interactive functionality here if needed
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Bidding history page loaded');
+        });
+    </script>
+</body>
+</html>

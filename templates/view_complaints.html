@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Complaints</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .tabs-container {
+            padding: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            text-align: center;
+            background: none;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #6c757d;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .complaints-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .complaints-table th {
+            background: linear-gradient(135deg, #4cc9f0, #4895ef);
+            color: white;
+            padding: 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .complaints-table td {
+            padding: 20px;
+            border-bottom: 1px solid #f1f3f4;
+            vertical-align: top;
+        }
+
+        .complaints-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .complaints-table tr:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-info, .merchant-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar, .merchant-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+        }
+
+        .user-details, .merchant-details {
+            text-align: left;
+        }
+
+        .user-name, .merchant-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-email, .merchant-email {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        .user-type {
+            background: linear-gradient(135deg, #f72585, #b5179e);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 4px;
+            display: inline-block;
+        }
+
+        .complaint-content {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #4361ee;
+        }
+
+        .complaint-text {
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .reply-section {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #38b000;
+        }
+
+        .reply-text {
+            color: #2d5016;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .no-reply {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+            text-align: center;
+        }
+
+        .no-reply-text {
+            color: #856404;
+            font-style: italic;
+        }
+
+        .reply-form {
+            margin-top: 10px;
+        }
+
+        .reply-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .reply-btn {
+            background: linear-gradient(135deg, #38b000, #70e000);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .reply-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-resolved {
+            background: #d1edff;
+            color: #0b5ed7;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #f72585, #b5179e);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tabs-container {
+                padding: 15px;
+            }
+            
+            .complaints-table {
+                font-size: 0.9rem;
+            }
+            
+            .complaints-table th,
+            .complaints-table td {
+                padding: 12px 8px;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .user-info, .merchant-info {
+                flex-direction: column;
+                text-align: center;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/admin_home" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+            <h1><i class="fas fa-exclamation-circle"></i> View Complaints</h1>
+            <p>Manage and respond to user and merchant complaints</p>
+        </div>
+
+        <div class="tabs-container">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('user-complaints')">
+                    <i class="fas fa-users"></i> User Complaints
+                </button>
+                <button class="tab" onclick="switchTab('merchant-complaints')">
+                    <i class="fas fa-store"></i> Merchant Complaints
+                </button>
+            </div>
+
+            <!-- User Complaints Tab -->
+            <div id="user-complaints" class="tab-content active">
+                {% if user_complaints %}
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <div class="stat-number">{{ user_complaints|length }}</div>
+                        <div class="stat-label">Total User Complaints</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">
+                            {% with pending_user=user_complaints|length %}
+                                {{ pending_user }}
+                            {% endwith %}
+                        </div>
+                        <div class="stat-label">Pending User Complaints</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">
+                            {% with resolved_user=user_complaints|length %}
+                                {{ resolved_user }}
+                            {% endwith %}
+                        </div>
+                        <div class="stat-label">Resolved User Complaints</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="complaints-table">
+                        <thead>
+                            <tr>
+                                <th>User Information</th>
+                                <th>Complaint</th>
+                                <th>Reply & Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for complaint in user_complaints %}
+                            <tr>
+                                <td>
+                                    <div class="user-info">
+                                        {% if complaint.USERID.image %}
+                                            <img src="{{ complaint.USERID.image.url }}" alt="User" class="user-avatar">
+                                        {% else %}
+                                            <div style="width: 50px; height: 50px; background: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="user-details">
+                                            <div class="user-name">{{ complaint.USERID.name }}</div>
+                                            <div class="user-email">{{ complaint.USERID.email_id }}</div>
+                                            <span class="user-type">User</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="complaint-content">
+                                        <div class="complaint-text">
+                                            <i class="fas fa-comment-dots"></i> {{ complaint.complaint }}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if complaint.reply %}
+                                        <div class="reply-section">
+                                            <div class="reply-text">
+                                                <i class="fas fa-reply"></i> {{ complaint.reply }}
+                                            </div>
+                                            <span class="status-badge status-resolved">
+                                                <i class="fas fa-check-circle"></i> Resolved
+                                            </span>
+                                        </div>
+                                    {% else %}
+                                        <div class="no-reply">
+                                            <div class="no-reply-text">
+                                                <i class="fas fa-clock"></i> No reply yet
+                                            </div>
+                                            <span class="status-badge status-pending">
+                                                <i class="fas fa-clock"></i> Pending
+                                            </span>
+                                            <form class="reply-form" method="POST" action="/reply_user_complaint/{{ complaint.id }}/">
+                                                {% csrf_token %}
+                                                <textarea class="reply-input" name="reply" placeholder="Type your reply here..." required></textarea>
+                                                <button type="submit" class="reply-btn">
+                                                    <i class="fas fa-paper-plane"></i> Send Reply
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-users-slash"></i>
+                    <h3>No User Complaints</h3>
+                    <p>There are no user complaints to display.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Merchant Complaints Tab -->
+            <div id="merchant-complaints" class="tab-content">
+                {% if merchant_complaints %}
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <div class="stat-number">{{ merchant_complaints|length }}</div>
+                        <div class="stat-label">Total Merchant Complaints</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">
+                            {% with pending_merchant=merchant_complaints|length %}
+                                {{ pending_merchant }}
+                            {% endwith %}
+                        </div>
+                        <div class="stat-label">Pending Merchant Complaints</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">
+                            {% with resolved_merchant=merchant_complaints|length %}
+                                {{ resolved_merchant }}
+                            {% endwith %}
+                        </div>
+                        <div class="stat-label">Resolved Merchant Complaints</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="complaints-table">
+                        <thead>
+                            <tr>
+                                <th>Merchant Information</th>
+                                <th>Complaint</th>
+                                <th>Reply & Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for complaint in merchant_complaints %}
+                            <tr>
+                                <td>
+                                    <div class="merchant-info">
+                                        {% if complaint.MERCHANTID.image %}
+                                            <img src="{{ complaint.MERCHANTID.image.url }}" alt="Merchant" class="merchant-avatar">
+                                        {% else %}
+                                            <div style="width: 50px; height: 50px; background: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                                                <i class="fas fa-store"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="merchant-details">
+                                            <div class="merchant-name">{{ complaint.MERCHANTID.name }}</div>
+                                            <div class="merchant-email">{{ complaint.MERCHANTID.email_id }}</div>
+                                            <span class="user-type">Merchant</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="complaint-content">
+                                        <div class="complaint-text">
+                                            <i class="fas fa-comment-dots"></i> {{ complaint.complaint }}
+                                        </div>
+                                        <small style="color: #6c757d;">
+                                            <i class="fas fa-clock"></i> {{ complaint.created_at|date:"M d, Y H:i" }}
+                                        </small>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if complaint.reply %}
+                                        <div class="reply-section">
+                                            <div class="reply-text">
+                                                <i class="fas fa-reply"></i> {{ complaint.reply }}
+                                            </div>
+                                            <span class="status-badge status-resolved">
+                                                <i class="fas fa-check-circle"></i> Resolved
+                                            </span>
+                                        </div>
+                                    {% else %}
+                                        <div class="no-reply">
+                                            <div class="no-reply-text">
+                                                <i class="fas fa-clock"></i> No reply yet
+                                            </div>
+                                            <span class="status-badge status-pending">
+                                                <i class="fas fa-clock"></i> Pending
+                                            </span>
+                                            <form class="reply-form" method="POST" action="/reply_merchant_complaint/{{ complaint.id }}/">
+                                                {% csrf_token %}
+                                                <textarea class="reply-input" name="reply" placeholder="Type your reply here..." required></textarea>
+                                                <button type="submit" class="reply-btn">
+                                                    <i class="fas fa-paper-plane"></i> Send Reply
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-store-slash"></i>
+                    <h3>No Merchant Complaints</h3>
+                    <p>There are no merchant complaints to display.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Add confirmation for reply submission
+        document.addEventListener('DOMContentLoaded', function() {
+            const replyForms = document.querySelectorAll('.reply-form');
+            
+            replyForms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    if (!confirm('Are you sure you want to send this reply?')) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

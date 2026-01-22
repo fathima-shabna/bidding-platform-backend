@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approve Verified Products</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f0f2f5;
+            padding: 40px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .card-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .p-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        .btn-approve {
+            background: #38b000;
+            color: white;
+            border-radius: 10px;
+            border: none;
+            padding: 8px 20px;
+            font-weight: 600;
+        }
+
+        .btn-approve:hover {
+            background: #2d8a00;
+            color: white;
+            transform: scale(1.05);
+            transition: 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="/admin_home/" class="btn btn-dark mb-4"><i class="fas fa-arrow-left"></i> Dashboard</a>
+
+        <div class="card-container">
+            <h2 class="mb-4 fw-bold text-success"><i class="fas fa-check-double"></i> Verified Products Awaiting
+                Approval</h2>
+            <p class="text-muted">These products have been checked by staff and are ready to be published for bidding.
+            </p>
+
+            <div class="table-responsive mt-4">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th>Merchant</th>
+                            <th>Verified By</th>
+                            <th>Price</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if val %}
+                        {% for i in val %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if i.image %}
+                                    <img src="{{ i.image.url }}" class="p-img">
+                                    {% endif %}
+                                    <strong>{{ i.name }}</strong>
+                                </div>
+                            </td>
+                            <td>{{ i.MERCHANTID.name }}</td>
+                            <td><span class="badge bg-info text-dark">{{ i.assigned_staff.name }}</span></td>
+                            <td>${{ i.price }}</td>
+                            <td>
+                                <a href="/admin_approve_product_act/{{ i.id }}" class="btn btn-approve"
+                                    onclick="return confirm('Approve and publish this product?')">
+                                    <i class="fas fa-rocket"></i> Approve & Publish
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fas fa-check-circle fa-3x mb-3 opacity-50"></i>
+                                <h4>No verified products pending approval.</h4>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

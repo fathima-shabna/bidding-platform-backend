@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-table th {
+            background: linear-gradient(135deg, #4cc9f0, #4895ef);
+            color: white;
+            padding: 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .product-table td {
+            padding: 20px;
+            border-bottom: 1px solid #f1f3f4;
+            vertical-align: middle;
+        }
+
+        .product-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .product-table tr:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 3px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .product-image:hover {
+            transform: scale(1.1);
+            border-color: #4361ee;
+        }
+
+        .price-tag {
+            background: linear-gradient(135deg, #38b000, #70e000);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .merchant-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .merchant-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: #d1edff;
+            color: #0b5ed7;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .product-details {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .product-details:hover {
+            white-space: normal;
+            overflow: visible;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #f72585, #b5179e);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .table-container {
+                padding: 15px;
+            }
+
+            .product-table {
+                font-size: 0.9rem;
+            }
+
+            .product-table th,
+            .product-table td {
+                padding: 12px 8px;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/admin_home" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+            <h1><i class="fas fa-box-open"></i> Manage Products</h1>
+            <p>View and manage all products in the system</p>
+        </div>
+
+        <div class="table-container">
+            {% if val %}
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">{{ val|length }}</div>
+                    <div class="stat-label">Total Products</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">
+                        {% with active_products=val|length %}
+                        {{ active_products }}
+                        {% endwith %}
+                    </div>
+                    <div class="stat-label">Active Products</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">
+                        {% with total_merchants=val|dictsort:"MERCHANTID.id"|length %}
+                        {{ total_merchants }}
+                        {% endwith %}
+                    </div>
+                    <div class="stat-label">Merchants</div>
+                </div>
+            </div>
+
+            <table class="product-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Image</th>
+                        <th>Price</th>
+                        <th>Merchant</th>
+                        <th>Product Details</th>
+                        <th>Bidding Status</th>
+                        <th>Verification Status</th>
+                        <th>Bidding End</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in val %}
+                    <tr>
+                        <td><strong>{{ i.name }}</strong></td>
+                        <td><span class="badge bg-secondary">{{ i.category }}</span></td>
+                        <td>
+                            {% if i.image %}
+                            <img src="{{ i.image.url }}" alt="Product Image" class="product-image">
+                            {% else %}
+                            <div
+                                style="width: 80px; height: 80px; background: #f8f9fa; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="price-tag">
+                                <i class="fas fa-tag"></i> ${{ i.price }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="merchant-info">
+                                {% if i.MERCHANTID.image %}
+                                <img src="{{ i.MERCHANTID.image.url }}" alt="Merchant" class="merchant-avatar">
+                                {% else %}
+                                <div
+                                    style="width: 40px; height: 40px; background: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                                    <i class="fas fa-store"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <strong>{{ i.MERCHANTID.name }}</strong>
+                                    <br>
+                                    <small style="color: #6c757d;">{{ i.MERCHANTID.email_id }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="product-details" title="{{ i.productdetails }}">
+                                {{ i.productdetails }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if i.is_active %}
+                            <span class="status-badge status-active">
+                                <i class="fas fa-check-circle"></i> Active
+                            </span>
+                            {% else %}
+                            <span class="status-badge status-inactive">
+                                <i class="fas fa-times-circle"></i> Inactive
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if i.status == "Pending" %}
+                            <span class="badge bg-secondary">Pending</span>
+                            {% elif i.status == "Assigned" %}
+                            <span class="badge bg-info">Assigned to {{ i.assigned_staff.name }}</span>
+                            {% elif i.status == "Verified" %}
+                            <span class="badge bg-success text-white">Verified</span>
+                            {% elif i.status == "Approved" %}
+                            <span class="badge bg-primary text-white">Approved</span>
+                            {% else %}
+                            <span class="badge bg-dark">{{ i.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if i.bidding_end_date %}
+                            <small>{{ i.bidding_end_date|date:"M d, Y H:i" }}</small>
+                            {% else %}
+                            <small style="color: #6c757d;">Not set</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>No Products Found</h3>
+                <p>There are no products to display.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Add hover effects and tooltips
+        document.addEventListener('DOMContentLoaded', function () {
+            const productDetails = document.querySelectorAll('.product-details');
+
+            productDetails.forEach(detail => {
+                detail.addEventListener('mouseenter', function () {
+                    if (this.offsetWidth < this.scrollWidth) {
+                        this.title = this.textContent;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

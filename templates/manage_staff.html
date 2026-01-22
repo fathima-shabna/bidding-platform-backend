@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Staff</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container-custom {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .btn-add {
+            background: #fff;
+            color: #4361ee;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            color: #3a0ca3;
+        }
+
+        .staff-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .staff-table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .staff-table td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: middle;
+        }
+
+        .staff-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-custom">
+        <div class="header d-flex justify-content-between align-items-center px-5">
+            <div>
+                <a href="/admin_home/" class="text-white text-decoration-none"><i class="fas fa-arrow-left"></i>
+                    Back</a>
+                <h1 class="mb-0 mt-2">Manage Staff</h1>
+            </div>
+            <a href="/add_staff/" class="btn-add">
+                <i class="fas fa-plus"></i> Add New Staff
+            </a>
+        </div>
+
+        <div class="p-4">
+            {% if val %}
+            <div class="table-responsive">
+                <table class="staff-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in val %}
+                        <tr>
+                            <td>
+                                {% if i.image %}
+                                <img src="{{ i.image.url }}" class="staff-img">
+                                {% else %}
+                                <div
+                                    class="staff-img bg-secondary d-flex align-items-center justify-content-center text-white">
+                                    <i class="fas fa-user text-white"></i>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ i.name }}</td>
+                            <td>{{ i.email_id }}</td>
+                            <td>{{ i.phoneno }}</td>
+                            <td>{{ i.address }}</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="/edit_staff/{{ i.id }}/" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="/delete_staff/{{ i.id }}/" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Are you sure?')">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-users-slash fa-3x text-muted mb-3"></i>
+                <h3>No staff members found</h3>
+                <p>Click "Add New Staff" to get started.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

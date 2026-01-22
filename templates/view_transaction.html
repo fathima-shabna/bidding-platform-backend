@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Transactions</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .transaction-table th {
+            background: linear-gradient(135deg, #4cc9f0, #4895ef);
+            color: white;
+            padding: 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .transaction-table td {
+            padding: 20px;
+            border-bottom: 1px solid #f1f3f4;
+            vertical-align: middle;
+        }
+
+        .transaction-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .transaction-table tr:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .transaction-id {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #333;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+        }
+
+        .user-details {
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-email {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .product-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+        }
+
+        .product-details {
+            text-align: left;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .merchant-name {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        .amount {
+            background: linear-gradient(135deg, #38b000, #70e000);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .rupee-symbol {
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-success {
+            background: linear-gradient(135deg, #38b000, #70e000);
+            color: white;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .date-time {
+            text-align: center;
+        }
+
+        .date {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .time {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #f72585, #b5179e);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 2px solid #e9ecef;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            border-color: #4361ee;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .table-container {
+                padding: 15px;
+            }
+            
+            .transaction-table {
+                font-size: 0.9rem;
+            }
+            
+            .transaction-table th,
+            .transaction-table td {
+                padding: 12px 8px;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .filters {
+                justify-content: center;
+            }
+            
+            .user-info,
+            .product-info {
+                flex-direction: column;
+                text-align: center;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/admin_home" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+            <h1><i class="fas fa-receipt"></i> Transaction History</h1>
+            <p>View all payment transactions across the platform</p>
+        </div>
+
+        <div class="table-container">
+            {% if val %}
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">{{ val|length }}</div>
+                    <div class="stat-label">Total Transactions</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">
+                        {% with success_count=val|length %}
+                            {{ success_count }}
+                        {% endwith %}
+                    </div>
+                    <div class="stat-label">Successful Payments</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">
+                        ₹{{ total_revenue }}
+                    </div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+            </div>
+
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterTransactions('all')">All Transactions</button>
+                <button class="filter-btn" onclick="filterTransactions('success')">Successful</button>
+                <button class="filter-btn" onclick="filterTransactions('pending')">Pending</button>
+            </div>
+
+            <table class="transaction-table">
+                <thead>
+                    <tr>
+                        <th>Transaction Details</th>
+                        <th>User & Product</th>
+                        <th>Amount</th>
+                        <th>Payment Status</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in val %}
+                    <tr class="transaction-row" data-status="{{ i.payment_status|lower }}">
+                        <td>
+                            <div>
+                                <div class="transaction-id">
+                                    <i class="fas fa-receipt"></i> {{ i.TransactionID }}
+                                </div>
+                                <div style="margin-top: 8px; color: #6c757d; font-size: 0.85rem;">
+                                    Bidding ID: {{ i.BIDDINGID.id }}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="user-info">
+                                {% if i.BIDDINGID.USERID.image %}
+                                    <img src="{{ i.BIDDINGID.USERID.image.url }}" alt="User" class="user-avatar">
+                                {% else %}
+                                    <div style="width: 50px; height: 50px; background: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="user-details">
+                                    <div class="user-name">{{ i.BIDDINGID.USERID.name }}</div>
+                                    <div class="user-email">{{ i.BIDDINGID.USERID.email_id }}</div>
+                                </div>
+                            </div>
+                            <div class="product-info" style="margin-top: 10px;">
+                                {% if i.BIDDINGID.PRODUCTID.image %}
+                                    <img src="{{ i.BIDDINGID.PRODUCTID.image.url }}" alt="Product" class="product-image">
+                                {% else %}
+                                    <div style="width: 60px; height: 60px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="product-details">
+                                    <div class="product-name">{{ i.BIDDINGID.PRODUCTID.name }}</div>
+                                    <div class="merchant-name">
+                                        <i class="fas fa-store"></i> {{ i.BIDDINGID.PRODUCTID.MERCHANTID.name }}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="amount">
+                                <span class="rupee-symbol">₹</span> {{ i.amount }}
+                            </span>
+                        </td>
+                        <td>
+    {% if i.payment_status == 'Completed' or i.payment_status == 'Success' %}
+        <span class="status-badge status-success">
+            <i class="fas fa-check-circle"></i> {{ i.payment_status }}
+        </span>
+    {% elif i.payment_status == 'Pending' %}
+        <span class="status-badge status-pending">
+            <i class="fas fa-clock"></i> {{ i.payment_status }}
+        </span>
+    {% else %}
+        <span class="status-badge status-failed">
+            <i class="fas fa-times-circle"></i> {{ i.payment_status }}
+        </span>
+    {% endif %}
+</td>
+                        <td>
+                            <div class="date-time">
+                                <div class="date">{{ i.dateandtime|date:"M d, Y" }}</div>
+                                <div class="time">{{ i.dateandtime|date:"h:i A" }}</div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-receipt"></i>
+                <h3>No Transactions Found</h3>
+                <p>There are no transactions to display.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function filterTransactions(status) {
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show/hide transactions based on status
+            const rows = document.querySelectorAll('.transaction-row');
+            rows.forEach(row => {
+                if (status === 'all') {
+                    row.style.display = '';
+                } else {
+                    if (row.getAttribute('data-status').includes(status)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        // Add any additional interactive functionality here
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Transaction page loaded');
+        });
+    </script>
+</body>
+</html>

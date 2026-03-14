@@ -28,12 +28,14 @@ urlpatterns = [
     path('admin_view_approved_products/', adminviewapprovedproducts.as_view(), name='admin_view_approved_products'),
     path('admin_approve_products/', adminapproveproductweb.as_view(), name='admin_approve_products'),
     path('admin_approve_product_act/<int:id>/', adminapproveproductact.as_view(), name='admin_approve_product_act'),
+    path('admin_confirm_rejection/<int:id>/', adminconfirmrejectionact.as_view(), name='admin_confirm_rejection'),
     
     path('staff_home/', staffhomeview.as_view(), name='staff_home'),
     path('staff_profile/', staffviewprofile.as_view(), name='staff_profile'),
     path('staff_view_assigned_products/', staffviewassignedproducts.as_view(), name='staff_view_assigned_products'),
     path('staff_view_verified_products/', staffverifiedproducts.as_view(), name='staff_view_verified_products'),
     path('staff_verify_product/<int:id>/', staffverifyproductweb.as_view(), name='staff_verify_product'),
+    path('staff_reject_product/<int:id>/', staffrejectproductweb.as_view(), name='staff_reject_product'),
 
     ######################################################################################################
 

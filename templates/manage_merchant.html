@@ -259,6 +259,7 @@
                         <th>Account Details</th>
                         <th>Status</th>
                         <th>Image</th>
+                        <th>Id Proof</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -293,6 +294,15 @@
                                 style="width: 80px; height: 80px; background: #f8f9fa; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #6c757d;">
                                 <i class="fas fa-user"></i>
                             </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if i.id_proof %}
+                            <a href="{{ i.id_proof.url }}" class="btn btn-accept" target="_blank">
+                                <i class="fas fa-file-alt"></i> View ID
+                            </a>
+                            {% else %}
+                            <span style="color: #6c757d; font-size: 0.85rem;">No ID Proof</span>
                             {% endif %}
                         </td>
                         <td>

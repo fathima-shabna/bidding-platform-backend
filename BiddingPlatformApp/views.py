@@ -1,8 +1,10 @@
 from django.http import HttpResponse
+from django.core.mail import send_mail
 from django.views import View
 from django.shortcuts import redirect, render
 from django.db.models import Q, Max, Sum
 from datetime import timedelta
+from django.conf import settings
 
 from BiddingPlatformApp.models import *
 from django.utils import timezone 
@@ -50,6 +52,16 @@ class RejectMerchand(View):
         c=MerchantTable.objects.get(id=id)
         c.LOGINID.usertype = "reject"
         c.LOGINID.save()
+
+        # Send rejection email
+        try:
+            subject = 'Registration Rejected - Bidding Platform'
+            message = f'Dear {c.name},\n\nWe regret to inform you that your registration as a merchant on our Bidding Platform has been rejected by the administrator.\n\nThe Admin Team'
+            recipient_list = [c.email_id]
+            send_mail(subject, message, settings.EMAIL_HOST_USER, recipient_list)
+        except Exception as e:
+            print(f"Error sending email: {e}")
+
         return redirect('/manage_merchant')
 
 class manageuserview(View):
@@ -174,15 +186,16 @@ class staffverifiedproducts(View):
         user_id = request.session['LoginTable']
         try:
             staff = StaffTable.objects.get(LOGINID=user_id)
-            # Find products verified by this staff member (status could be Verified or Approved)
-            products = ProductTable.objects.filter(assigned_staff=staff).filter(status__in=['Verified', 'Approved'])
+            # Find products verified or rejected by this staff member
+            products = ProductTable.objects.filter(assigned_staff=staff).filter(status__in=['Verified', 'Approved', 'Rejected', 'Final_Rejected'])
             return render(request, 'staff_verified_products.html', {'products': products})
         except StaffTable.DoesNotExist:
             return redirect('Login')
 
 class adminapproveproductweb(View):
     def get(self, request):
-        products = ProductTable.objects.filter(status='Verified')
+        # Admins should review both 'Verified' products and 'Rejected' products
+        products = ProductTable.objects.filter(status__in=['Verified', 'Rejected'])
         return render(request, 'admin_approve_products.html', {'val': products})
 
 class adminapproveproductact(View):
@@ -196,6 +209,13 @@ class adminapproveproductact(View):
         product.save()
         return redirect('admin_approve_products')
 
+class adminconfirmrejectionact(View):
+    def get(self, request, id):
+        product = ProductTable.objects.get(id=id)
+        product.status = 'Final_Rejected'
+        product.save()
+        return redirect('admin_approve_products')
+
 # --- Staff Personal Views ---
 
 class staffhomeview(View):
@@ -205,7 +225,7 @@ class staffhomeview(View):
             return redirect('login')
         staff = StaffTable.objects.get(LOGINID=login_id)
         assigned_count = ProductTable.objects.filter(assigned_staff=staff).count()
-        verified_count = ProductTable.objects.filter(assigned_staff=staff, status='Verified').count()
+        verified_count = ProductTable.objects.filter(assigned_staff=staff, status__in=['Verified', 'Approved', 'Rejected', 'Final_Rejected']).count()
         pending_count = ProductTable.objects.filter(assigned_staff=staff, status='Assigned').count()
         return render(request, 'staff_home.html', {
             'staff': staff,
@@ -231,6 +251,19 @@ class staffverifyproductweb(View):
     def get(self, request, id):
         product = ProductTable.objects.get(id=id)
         product.status = 'Verified'
+        product.save()
+        return redirect('staff_view_assigned_products')
+
+class staffrejectproductweb(View):
+    def get(self, request, id):
+        product = ProductTable.objects.get(id=id)
+        return render(request, 'staff_rejection_reason.html', {'product': product})
+    
+    def post(self, request, id):
+        product = ProductTable.objects.get(id=id)
+        reason = request.POST.get('reason')
+        product.status = 'Rejected'
+        product.rejection_reason = reason
         product.save()
         return redirect('staff_view_assigned_products')
 
@@ -410,8 +443,9 @@ class adminhomeview(View):
             print(f'today revenue: {today_revenue}')
             
             # Get pending complaints count
-            pending_complaints = ComplaintTable.objects.filter(reply__isnull=True).count()
-            pending_merchant_complaints = MerchantComplaintTable.objects.filter(reply__isnull=True).count()
+            from django.db.models import Q
+            pending_complaints = ComplaintTable.objects.filter(Q(reply__isnull=True) | Q(reply__exact='')).count()
+            pending_merchant_complaints = MerchantComplaintTable.objects.filter(Q(reply__isnull=True) | Q(reply__exact='')).count()
             total_pending_complaints = pending_complaints + pending_merchant_complaints
             print(f'total pending complaints: {total_pending_complaints}')
             
@@ -463,7 +497,9 @@ class adminhomeview(View):
                 'total_bids': total_bids,
                 'today_bids': today_bids,
                 'pending_merchants': pending_merchants,
-                'total_staff': total_staff,
+
+                'total_staff': StaffTable.objects.count(),
+
                 'recent_bids': recent_bids,
                 'recent_transactions': recent_transactions,
             }
@@ -1380,55 +1416,26 @@ class ProductBidsAPIView(APIView):
             
             # Get all bids for this product, ordered by price (highest first)
             bids = BiddingTable.objects.filter(PRODUCTID=product_id).order_by('-price')
-            print(f"Found {bids.count()} bids for product {product_id}")
+            total_bids = bids.count()
+            print(f"Found {total_bids} bids for product {product_id}")
             
-            # Check if product is sealed
+            # Always show all bids — this endpoint is used by merchants to manage bids.
+            # Sealed-bid privacy (hiding bids from competing users) is enforced
+            # in ActiveProductsAPIView, not here.
             is_sealed = getattr(product, 'is_sealed', False)
+            serializer = BiddingTableDetailSerializer(bids, many=True)
+            serializer_data = serializer.data
             
-            # Check if winner is selected
-            winner_exists = bids.filter(is_winner=True).exists()
+            highest_bid = bids.first()
+            highest_bid_data = BiddingTableDetailSerializer(highest_bid).data if highest_bid else None
             
-            # Check if requester is the merchant
-            login_id = request.GET.get('login_id')
-            is_merchant = False
-            if login_id:
-                try:
-                    merchant = MerchantTable.objects.get(LOGINID=login_id)
-                    if merchant.id == product.MERCHANTID.id:
-                        is_merchant = True
-                except:
-                    pass
-            
-            # Logic for sealed bids
-            if is_sealed and not is_merchant and not winner_exists:
-                # If sealed, not merchant, and no winner yet -> Hide bids
-                serializer_data = []
-                highest_bid_data = None
-                print("Sealed product: Hiding bids")
-            elif is_sealed and not is_merchant and winner_exists:
-                 # If sealed, not merchant, but winner selected -> Show ONLY the winning bid
-                winning_bid = bids.filter(is_winner=True).first()
-                if winning_bid:
-                    serializer_data = BiddingTableDetailSerializer([winning_bid], many=True).data
-                    highest_bid_data = BiddingTableDetailSerializer(winning_bid).data
-                else:
-                    serializer_data = [] # Should not happen if winner_exists is true
-                    highest_bid_data = None
-                print("Sealed product (Winner Selected): Showing winning bid only")
-            else:
-                 # Standard logic (Not sealed OR It is the merchant) -> Show all
-                serializer = BiddingTableDetailSerializer(bids, many=True)
-                serializer_data = serializer.data
-                
-                # Get highest bid
-                highest_bid = bids.first()
-                highest_bid_data = BiddingTableDetailSerializer(highest_bid).data if highest_bid else None
+            print(f"Returning {total_bids} bids for product {product_id} (is_sealed={is_sealed})")
             
             return Response({
                 'status': 'success',
                 'data': serializer_data,
                 'highest_bid': highest_bid_data,
-                'total_bids': bids.count(),
+                'total_bids': total_bids,
                 'product_info': {
                     'id': product.id,
                     'name': product.name,
@@ -1445,6 +1452,7 @@ class ProductBidsAPIView(APIView):
                 'message': 'Failed to fetch bids',
                 'error': str(e)
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
 
 class MerchantBiddingStatisticsAPIView(APIView):
     """
@@ -2186,8 +2194,10 @@ class ActiveProductsAPIView(APIView):
                     'image': product.image.url if product.image else None,
                     'productdetails': product.productdetails,
                     'price': product.price,
-                    'highest_bid': highest_bid.price if highest_bid else product.price,
+                    'highest_bid': highest_bid.price if highest_bid and not product.is_sealed else product.price,
                     'total_bids': total_bids,
+                    'category': product.category,
+                    'is_sealed': product.is_sealed,
                 }
                 
                 # Add merchant info if available
@@ -3182,7 +3192,7 @@ class PredictPriceAPIView(APIView):
             import json
             import re
 
-            OPENROUTER_API_KEY = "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" 
+            OPENROUTER_API_KEY = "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" 
 
             prompt = f"""
             SYSTEM: You are a professional valuation expert for a high-end online auction platform in India.
@@ -3197,6 +3207,7 @@ class PredictPriceAPIView(APIView):
             1. Actual Market Price: What the product currently costs in the market.
             2. Suggested Starting Price: The recommended initial price for the bidding platform.
             3. Predicted Highest Bid: The maximum amount you predict users will bid.
+            4. Suggested Bid Deadline: How many days should the bidding window remain open (e.g., 3, 7, 14, or 30 days) based on the product type, category, and demand.
             Also estimate future earning potential.
 
             ### Response Format (STRICT JSON ONLY):
@@ -3204,6 +3215,7 @@ class PredictPriceAPIView(APIView):
               "actual_market_price": integer_value,
               "suggested_starting_price": integer_value,
               "predicted_highest_bid": integer_value,
+              "suggested_deadline_days": integer_value,
               "explanation": "2-3 detailed sentences",
               "potential_earnings": "1-2 sentences about future value",
               "confidence_score": float_between_0_and_1
@@ -3219,18 +3231,26 @@ class PredictPriceAPIView(APIView):
                     "Content-Type": "application/json",
                 },
                 data=json.dumps({
-                    "model": "xiaomi/mimo-v2-flash:free",
+                    "model": "openrouter/free",
                     "messages": [
                         {"role": "user", "content": prompt}
                     ],
-                    "temperature": 0.1
+                    "temperature": 0.1,
+                    "max_tokens": 1000
                 })
             )
 
             if response.status_code == 200:
                 result = response.json()
-                content = result['choices'][0]['message']['content'].strip()
-                print(f"--- RAW AI RESPONSE ---\n{content}\n-----------------------")
+                # content = result['choices'][0]['message']['content'].strip()
+                content = result.get('choices', [{}])[0].get('message', {}).get('content')
+                
+                if content is None:
+                    print(f"--- EMPTY AI RESPONSE ---\n{result}\n-----------------------")
+                    content = ""
+                else:
+                    content = content.strip()
+                    print(f"--- RAW AI RESPONSE ---\n{content}\n-----------------------")
                 
                 # Robust JSON extraction using regex to find the first '{' and last '}'
                 try:
@@ -3246,6 +3266,7 @@ class PredictPriceAPIView(APIView):
                     prediction.setdefault('actual_market_price', 0)
                     prediction.setdefault('suggested_starting_price', prediction.get('suggested_price_inr', 0))
                     prediction.setdefault('predicted_highest_bid', 0)
+                    prediction.setdefault('suggested_deadline_days', 7)
                     prediction.setdefault('explanation', 'No explanation provided.')
                     prediction.setdefault('potential_earnings', 'No data on potential earnings.')
                     prediction.setdefault('confidence_score', 0.5)
@@ -3286,12 +3307,22 @@ class PredictPriceAPIView(APIView):
                     explanation = " ".join(sentences[:3]) if sentences else "Valuation based on current Indian market trends."
                     earnings = " ".join(sentences[3:]) if len(sentences) > 3 else "High potential for resale or long-term investment utility."
 
+                    # Fallback: deadline based on category heuristic
+                    category_lower = category.lower() if category else ''
+                    if any(k in category_lower for k in ['antique', 'art', 'jewel', 'luxury']):
+                        fallback_deadline = 14
+                    elif any(k in category_lower for k in ['electronic', 'vehicle', 'property']):
+                        fallback_deadline = 7
+                    else:
+                        fallback_deadline = 7
+
                     return Response({
                         'status': 'success',
                         'data': {
                             'actual_market_price': market_price,
                             'suggested_starting_price': suggested_price,
                             'predicted_highest_bid': highest_bid,
+                            'suggested_deadline_days': fallback_deadline,
                             'explanation': explanation,
                             'potential_earnings': earnings,
                             'confidence_score': confidence

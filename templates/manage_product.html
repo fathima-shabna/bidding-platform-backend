@@ -301,6 +301,7 @@
                         <th>Bidding Status</th>
                         <th>Verification Status</th>
                         <th>Bidding End</th>
+                        <th>Video</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -374,6 +375,16 @@
                             <small>{{ i.bidding_end_date|date:"M d, Y H:i" }}</small>
                             {% else %}
                             <small style="color: #6c757d;">Not set</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if i.video %}
+                            <a href="{{ i.video.url }}" class="btn btn-sm btn-info text-white" target="_blank"
+                                style="padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; text-decoration: none;">
+                                <i class="fas fa-video"></i> View
+                            </a>
+                            {% else %}
+                            <span style="color: #6c757d; font-size: 0.8rem;">None</span>
                             {% endif %}
                         </td>
                     </tr>

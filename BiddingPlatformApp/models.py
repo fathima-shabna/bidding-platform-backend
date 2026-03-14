@@ -21,6 +21,7 @@ class MerchantTable(models.Model):
     acdetails=models.CharField(max_length=100,null=True,blank=True)
     LOGINID=models.ForeignKey(LoginTable,on_delete=models.CASCADE,null=True,blank=True)
     image=models.FileField(null=True,blank=True)
+    id_proof=models.FileField(null=True,blank=True)
 
 class StaffTable(models.Model):
     name=models.CharField(max_length=100,null=True,blank=True)
@@ -37,6 +38,7 @@ class ProductTable(models.Model):
     price=models.IntegerField(null=True,blank=True)
     MERCHANTID=models.ForeignKey(MerchantTable,on_delete=models.CASCADE,null=True,blank=True)
     productdetails=models.TextField(null=True,blank=True)
+    video=models.FileField(null=True,blank=True)
     # New fields for bidding end date
     bidding_end_date = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
@@ -44,6 +46,7 @@ class ProductTable(models.Model):
     extended_count = models.IntegerField(default=0)
     status = models.CharField(max_length=100, default='Pending')
     assigned_staff = models.ForeignKey(StaffTable, on_delete=models.SET_NULL, null=True, blank=True)
+    rejection_reason = models.TextField(null=True, blank=True)
 class ComplaintTable(models.Model):
     USERID=models.ForeignKey(UserTable,on_delete=models.CASCADE,null=True,blank=True)
     complaint=models.CharField(max_length=100,null=True,blank=True)

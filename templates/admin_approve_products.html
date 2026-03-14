@@ -43,6 +43,29 @@
             transform: scale(1.05);
             transition: 0.3s;
         }
+
+        .btn-confirm-reject {
+            background: #dc3545;
+            color: white;
+            border-radius: 10px;
+            border: none;
+            padding: 8px 20px;
+            font-weight: 600;
+        }
+
+        .btn-confirm-reject:hover {
+            background: #bb2d3b;
+            color: white;
+            transform: scale(1.05);
+            transition: 0.3s;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
     </style>
 </head>
 
@@ -62,8 +85,9 @@
                         <tr>
                             <th>Product</th>
                             <th>Merchant</th>
-                            <th>Verified By</th>
-                            <th>Price</th>
+                            <th>Staff Info</th>
+                            <th>Status/Reason</th>
+                            <th>Video</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -80,13 +104,46 @@
                                 </div>
                             </td>
                             <td>{{ i.MERCHANTID.name }}</td>
-                            <td><span class="badge bg-info text-dark">{{ i.assigned_staff.name }}</span></td>
-                            <td>${{ i.price }}</td>
                             <td>
-                                <a href="/admin_approve_product_act/{{ i.id }}" class="btn btn-approve"
-                                    onclick="return confirm('Approve and publish this product?')">
-                                    <i class="fas fa-rocket"></i> Approve & Publish
+                                <div class="mb-1"><span class="badge bg-info text-dark">{{ i.assigned_staff.name }}</span></div>
+                                <div class="text-muted small">${{ i.price }}</div>
+                            </td>
+                            <td>
+                                {% if i.status == 'Verified' %}
+                                <span class="status-badge bg-success-subtle text-success border border-success-subtle">
+                                    <i class="fas fa-check-circle"></i> Verified
+                                </span>
+                                {% elif i.status == 'Rejected' %}
+                                <div class="status-badge bg-danger-subtle text-danger border border-danger-subtle mb-1">
+                                    <i class="fas fa-times-circle"></i> Rejected
+                                </div>
+                                <div class="text-danger small" style="max-width: 200px;">
+                                    <strong>Reason:</strong> {{ i.rejection_reason }}
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if i.video %}
+                                <a href="{{ i.video.url }}" class="btn btn-sm btn-info" target="_blank">
+                                    <i class="fas fa-video"></i> View
                                 </a>
+                                {% else %}
+                                <span class="text-muted">None</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="/admin_approve_product_act/{{ i.id }}" class="btn btn-approve"
+                                        onclick="return confirm('Approve and publish this product?')">
+                                        <i class="fas fa-check"></i> Approve
+                                    </a>
+                                    {% if i.status == 'Rejected' %}
+                                    <a href="/admin_confirm_rejection/{{ i.id }}" class="btn btn-confirm-reject"
+                                        onclick="return confirm('Permanently reject this product?')">
+                                        <i class="fas fa-ban"></i> Confirm Reject
+                                    </a>
+                                    {% endif %}
+                                </div>
                             </td>
                         </tr>
                         {% endfor %}

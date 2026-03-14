@@ -49,6 +49,14 @@
             padding: 8px 15px;
             border-radius: 50px;
         }
+
+        .badge-rejected {
+            background: #f8d7da;
+            color: #721c24;
+            font-weight: 600;
+            padding: 8px 15px;
+            border-radius: 50px;
+        }
     </style>
 </head>
 
@@ -59,7 +67,7 @@
         <div class="container">
             <div class="header d-flex justify-content-between align-items-center">
                 <h2 class="fw-bold mb-0"><i class="fas fa-history text-primary"></i> Your Completed Tasks</h2>
-                <span class="badge bg-success rounded-pill">{{ products|length }} Total Verified</span>
+                <span class="badge bg-success rounded-pill">{{ products|length }} Total Completed</span>
             </div>
 
             <div class="table-responsive">
@@ -87,13 +95,21 @@
                             <td>
                                 {% if i.status == 'Approved' %}
                                 <span class="badge-approved"><i class="fas fa-check-double"></i> Approved & Live</span>
+                                {% elif i.status == 'Rejected' or i.status == 'Final_Rejected' %}
+                                <span class="badge-rejected"><i class="fas fa-times-circle"></i> Rejected</span>
                                 {% else %}
                                 <span class="badge-verified"><i class="fas fa-clock"></i> Verified (Pending Admin
                                     Approval)</span>
                                 {% endif %}
                             </td>
-                            <td><span class="text-success fw-bold"><i class="fas fa-shield-alt"></i> Quality
-                                    Checked</span></td>
+                            <td>
+                                {% if i.status == 'Rejected' %}
+                                <span class="text-danger fw-bold"><i class="fas fa-ban"></i> Rejected</span>
+                                {% else %}
+                                <span class="text-success fw-bold"><i class="fas fa-shield-alt"></i> Quality
+                                    Checked</span>
+                                {% endif %}
+                            </td>
                         </tr>
                         {% endfor %}
                         {% else %}

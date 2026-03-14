@@ -143,6 +143,7 @@ class MerchantTableCreateSerializer(serializers.ModelSerializer):
             'address',
             'acdetails',
             'image',
+            'id_proof',
             'username',
             'password'
         ]
@@ -208,7 +209,7 @@ class StaffTableSerializer(serializers.ModelSerializer):
 #             return 'Active'
 
 class ProductTableCreateSerializer(serializers.ModelSerializer):
-    bidding_duration_days = serializers.IntegerField(write_only=True, required=False, default=7)
+    bidding_end_date = serializers.DateTimeField(write_only=True, required=True)
     is_sealed = serializers.BooleanField(required=False, default=False)
     status = serializers.CharField(required=False)
     MERCHANTID = serializers.PrimaryKeyRelatedField(queryset=MerchantTable.objects.all())
@@ -216,8 +217,8 @@ class ProductTableCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductTable
         fields = [
-            'id', 'name', 'category', 'image', 'price', 'MERCHANTID', 
-            'productdetails', 'bidding_duration_days', 'is_sealed', 'status'
+            'id', 'name', 'category', 'image', 'video', 'price', 'MERCHANTID', 
+            'productdetails', 'bidding_end_date', 'is_sealed', 'status'
         ]
     
     def validate(self, attrs):
@@ -230,23 +231,26 @@ class ProductTableCreateSerializer(serializers.ModelSerializer):
         print("Validated data:", validated_data)
         
         try:
-            # Extract bidding_duration_days
-            bidding_duration_days = validated_data.pop('bidding_duration_days', 7)
-            print(f"Bidding duration: {bidding_duration_days} days")
-            
-            # Calculate bidding end date - timezone.now() will work correctly now
-            validated_data['bidding_end_date'] = timezone.now() + timedelta(days=bidding_duration_days)
             validated_data['is_active'] = True
             validated_data['status'] = 'Pending'
             
             print("Final data for creation:", validated_data)
             
-            # Handle image
+            # Handle image and video
             image = validated_data.pop('image', None)
+            video = validated_data.pop('video', None)
+            
             product = ProductTable.objects.create(**validated_data)
             
+            save_needed = False
             if image:
                 product.image = image
+                save_needed = True
+            if video:
+                product.video = video
+                save_needed = True
+            
+            if save_needed:
                 product.save()
             
             print("Product created successfully with ID:", product.id)
@@ -268,7 +272,7 @@ class ProductTableSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductTable
         fields = [
-            'id', 'name', 'category', 'image', 'price', 'MERCHANTID', 'productdetails',
+            'id', 'name', 'category', 'image', 'video', 'price', 'MERCHANTID', 'productdetails',
             'bidding_end_date', 'is_active', 'extended_count', 'is_sealed',
             'merchant_name', 'merchant_email', 'time_remaining', 
             'bidding_status', 'highest_bid', 'total_bids', 'winner_selected',
@@ -309,6 +313,8 @@ class ProductTableSerializer(serializers.ModelSerializer):
     
     def get_highest_bid(self, obj):
         try:
+            if obj.is_sealed:
+                return obj.price
             from .models import BiddingTable
             highest_bid = BiddingTable.objects.filter(PRODUCTID=obj).order_by('-price').first()
             return highest_bid.price if highest_bid else obj.price

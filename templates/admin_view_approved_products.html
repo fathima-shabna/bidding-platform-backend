@@ -54,6 +54,7 @@
                             <th>Merchant</th>
                             <th>Verified By</th>
                             <th>Price</th>
+                            <th>Video</th>
                             <th>Live Status</th>
                         </tr>
                     </thead>
@@ -72,6 +73,15 @@
                             <td>{{ i.MERCHANTID.name }}</td>
                             <td><span class="badge bg-light text-dark">{{ i.assigned_staff.name }}</span></td>
                             <td>${{ i.price }}</td>
+                            <td>
+                                {% if i.video %}
+                                <a href="{{ i.video.url }}" class="btn btn-sm btn-outline-info" target="_blank">
+                                    <i class="fas fa-video"></i> View
+                                </a>
+                                {% else %}
+                                <span class="text-muted">None</span>
+                                {% endif %}
+                            </td>
                             <td><span class="status-badge"><i class="fas fa-broadcast-tower"></i> Published</span></td>
                         </tr>
                         {% endfor %}

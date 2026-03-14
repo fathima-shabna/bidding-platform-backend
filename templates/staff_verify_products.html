@@ -69,6 +69,7 @@
                             <th>Price</th>
                             <th>Merchant</th>
                             <th>Details</th>
+                            <th>Video</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -90,9 +91,23 @@
                             <td>{{ i.MERCHANTID.name }}</td>
                             <td>{{ i.productdetails|truncatechars:50 }}</td>
                             <td>
+                                {% if i.video %}
+                                <a href="{{ i.video.url }}" class="btn btn-sm btn-info text-white" target="_blank">
+                                    <i class="fas fa-video"></i> View
+                                </a>
+                                {% else %}
+                                <span class="text-muted">None</span>
+                                {% endif %}
+                            </td>
+                            <td>
                                 <a href="/staff_verify_product/{{ i.id }}" class="btn btn-verify"
                                     onclick="return confirm('Mark this product as verified?')">
                                     <i class="fas fa-check"></i> Verify
+                                </a>
+                                <a href="/staff_reject_product/{{ i.id }}" class="btn btn-danger ms-1"
+                                    style="border-radius: 10px; padding: 8px 20px;"
+                                    onclick="return confirm('Are you sure you want to reject this product?')">
+                                    <i class="fas fa-times"></i> Reject
                                 </a>
                             </td>
                         </tr>
